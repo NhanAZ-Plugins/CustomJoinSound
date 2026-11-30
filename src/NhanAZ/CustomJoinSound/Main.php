@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace NhanAZ\CustomJoinSound;
 
+use AxolotlBucketLabs\ResourcePackManager\ResourcePackManager;
 use pocketmine\player\Player;
 use pocketmine\event\Listener;
 use pocketmine\plugin\PluginBase;
@@ -12,7 +13,6 @@ use pocketmine\event\player\PlayerResourcePackOfferEvent;
 use pocketmine\network\mcpe\protocol\PlaySoundPacket;
 use pocketmine\resourcepacks\ZippedResourcePack;
 use RuntimeException;
-use ZipArchive;
 
 class Main extends PluginBase implements Listener {
 	private ZippedResourcePack $resourcePack;
@@ -24,43 +24,32 @@ class Main extends PluginBase implements Listener {
 	}
 
 	private function loadResourcePack(): ZippedResourcePack {
-		$files = [
-			"manifest.json",
-			"pack_icon.png",
-			"sounds/sound_definitions.json",
-			"sounds/CustomJoinSound.ogg"
-		];
+		$packFolder = "CustomJoinSound Pack";
+		$prefix = $packFolder . "/";
 		$contents = [];
 		$hash = hash_init("sha256");
-		foreach ($files as $file) {
-			$stream = $this->getResource("CustomJoinSound Pack/" . $file);
-			if ($stream === null) {
-				throw new RuntimeException("Missing resource pack file: " . $file);
+		foreach ($this->getResources() as $resourcePath => $resource) {
+			if (!str_starts_with((string) $resourcePath, $prefix)) {
+				continue;
 			}
-			$data = stream_get_contents($stream);
-			fclose($stream);
+			$relativePath = substr((string) $resourcePath, strlen($prefix));
+			$data = file_get_contents($resource->getPathname());
 			if ($data === false) {
-				throw new RuntimeException("Unable to read resource pack file: " . $file);
+				throw new RuntimeException("Unable to read resource pack file: " . $relativePath);
 			}
-			$contents[$file] = $data;
+			$contents[$relativePath] = $data;
+		}
+		if (!isset($contents["manifest.json"])) {
+			throw new RuntimeException("Missing resource pack manifest");
+		}
+		ksort($contents, SORT_STRING);
+		foreach ($contents as $file => $data) {
 			hash_update($hash, $file . "\0" . $data);
 		}
 
-		$path = $this->getDataFolder() . "generated-" . hash_final($hash) . ".mcpack";
-		if (!is_file($path)) {
-			$zip = new ZipArchive();
-			if ($zip->open($path, ZipArchive::CREATE | ZipArchive::EXCL) !== true) {
-				throw new RuntimeException("Unable to create resource pack: " . $path);
-			}
-			foreach ($contents as $file => $data) {
-				if (!$zip->addFromString($file, $data)) {
-					$zip->close();
-					throw new RuntimeException("Unable to add resource pack file: " . $file);
-				}
-			}
-			if (!$zip->close()) {
-				throw new RuntimeException("Unable to finish resource pack: " . $path);
-			}
+		$path = ResourcePackManager::compile($this, $packFolder, "CustomJoinSound-" . hash_final($hash));
+		if ($path === null) {
+			throw new RuntimeException("Unable to compile the resource pack");
 		}
 
 		return new ZippedResourcePack($path);

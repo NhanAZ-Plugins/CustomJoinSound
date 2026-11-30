@@ -6,4 +6,7 @@ projects:
   CustomJoinSound:
     path: ""
     icon: icon.png
+    libs:
+      - src: AxolotlBucketLabs/ResourcePackManager/ResourcePackManager
+        version: ^2.0.0
 ...

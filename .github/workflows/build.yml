@@ -16,6 +16,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check out ResourcePackManager v2.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: AxolotlBucketLabs/ResourcePackManager
+          ref: 926b6a9ef1993e6445abb09d6db14f11867ae027 # ResourcePackManager v2.0.0
+          path: virions/ResourcePackManager
+          persist-credentials: false
 
       - name: Check out minimum supported Axolotl-PM source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,7 +41,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Axolotl-PM PHP environment
-        uses: axolotl-pm/setup-php-action@b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e
+        uses: axolotl-pm/setup-php-action@b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
         with:
           php-version: "8.4"
           pm-version-major: "5"
@@ -45,12 +52,16 @@ jobs:
 
       - name: Analyze both API sources and build with DevTools
         id: build
-        uses: AxolotlBucketLabs/DevTools@latest
+        uses: AxolotlBucketLabs/DevTools@ced366aefd00f3023100319bb69bc1d650a91ccc # v4.1.3
         with:
+          project: .
+          virions: virions
+          output: build
           phpstan: max
           phpstan-server: |
             .devtools-dependencies/axolotl-pm-minimum
             .devtools-dependencies/axolotl-pm-tested
+          phpstan-paths: virions/ResourcePackManager/src
 
       - name: Verify PHAR checksum, license, and resource pack files
         shell: bash
@@ -61,7 +72,7 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s  %s\n' "$PHAR_SHA256" "$PHAR_PATH" | sha256sum --check --status
-          php -r '$p=new Phar(getenv("PHAR_PATH")); foreach(["LICENSE", "resources/CustomJoinSound Pack/manifest.json", "resources/CustomJoinSound Pack/pack_icon.png", "resources/CustomJoinSound Pack/sounds/sound_definitions.json", "resources/CustomJoinSound Pack/sounds/CustomJoinSound.ogg"] as $f){if(!isset($p[$f])){throw new RuntimeException("Missing PHAR file: ".$f);}}'
+          php -r '$p=new Phar(getenv("PHAR_PATH")); foreach(["LICENSE", "META-INF/virions/ResourcePackManager/LICENSE", "resources/CustomJoinSound Pack/manifest.json", "resources/CustomJoinSound Pack/pack_icon.png", "resources/CustomJoinSound Pack/sounds/sound_definitions.json", "resources/CustomJoinSound Pack/sounds/CustomJoinSound.ogg"] as $f){if(!$p->offsetExists($f)){throw new RuntimeException("Missing PHAR file: ".$f);}} $found=false; foreach(new RecursiveIteratorIterator($p) as $f){if(str_contains($f->getPathname(),"/_DevTools/ResourcePackManager_") && str_ends_with($f->getPathname(),"/ResourcePackManager.php")){$found=true;}} if(!$found){throw new RuntimeException("ResourcePackManager source is missing");}'
           cp "$BUILD_METADATA" build/build-metadata.json
 
       - name: Upload verified CustomJoinSound PHAR

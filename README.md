@@ -11,9 +11,9 @@ Play a welcome sound when players join an Axolotl-PM server
 ## Requirements and compatibility
 
 - Axolotl-PM plugin API 5.14.0 or later in the 5.x series. API 5.14.0 introduced the resource pack offer event used by this plugin. Compatibility with every later 5.x release has not been tested.
-- PHP 8.1 or later with the extensions supplied by Axolotl-PM, including ZIP support.
+- PHP 8.4 with the extensions supplied by Axolotl-PM, including ZIP support.
 
-The [build workflow](.github/workflows/build.yml) identifies the exact Axolotl-PM source used for CI. The plugin has no external runtime library dependency.
+The [build workflow](.github/workflows/build.yml) identifies the exact Axolotl-PM source used for CI. ResourcePackManager is bundled into the plugin PHAR.
 
 ## Installation
 
@@ -27,7 +27,7 @@ The generated `.mcpack` in the plugin data directory is a cache derived from the
 
 ## Build and development
 
-The [build workflow](.github/workflows/build.yml) runs PHPStan at maximum level and uses [DevTools](https://github.com/AxolotlBucketLabs/DevTools) to build and inspect the plugin PHAR. CI uses the maintained DevTools latest channel and pins the server revision. GitHub's default run title keeps push runs identifiable by commit message.
+The [build workflow](.github/workflows/build.yml) runs PHPStan at maximum level and uses [DevTools](https://github.com/AxolotlBucketLabs/DevTools) to build and inspect the plugin PHAR. It checks out ResourcePackManager v2.0.0 for pack compilation. The plugin uses Axolotl-PM's per-player pack offer event, so its pack is not added to the global resource-pack stack.
 
 ## License and support
 
