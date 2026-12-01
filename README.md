@@ -27,7 +27,7 @@ The generated `.mcpack` in the plugin data directory is a cache derived from the
 
 ## Build and development
 
-The [build workflow](.github/workflows/build.yml) runs PHPStan at maximum level and uses [DevTools](https://github.com/AxolotlBucketLabs/DevTools) to build and inspect the plugin PHAR. It checks out ResourcePackManager v2.0.0 for pack compilation. The plugin uses Axolotl-PM's per-player pack offer event, so its pack is not added to the global resource-pack stack.
+The [build workflow](.github/workflows/build.yml) runs PHPStan at maximum level and uses [DevTools](https://github.com/AxolotlBucketLabs/DevTools) to build and inspect the plugin PHAR. It checks out ResourcePackManager 2.1.0 at a pinned commit for pack compilation. The plugin uses Axolotl-PM's per-player pack offer event, so its pack is not added to the global resource-pack stack.
 
 ## License and support
 
