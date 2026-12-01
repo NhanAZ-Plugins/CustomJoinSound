@@ -24,8 +24,7 @@ class Main extends PluginBase implements Listener {
 	}
 
 	private function loadResourcePack(): ZippedResourcePack {
-		$packFolder = "CustomJoinSound Pack";
-		$prefix = $packFolder . "/";
+		$prefix = "CustomJoinSound/";
 		$contents = [];
 		$hash = hash_init("sha256");
 		foreach ($this->getResources() as $resourcePath => $resource) {
@@ -47,7 +46,7 @@ class Main extends PluginBase implements Listener {
 			hash_update($hash, $file . "\0" . $data);
 		}
 
-		$path = ResourcePackManager::compile($this, $packFolder, "CustomJoinSound-" . hash_final($hash));
+		$path = ResourcePackManager::compile($this, zipFileName: "CustomJoinSound-" . hash_final($hash));
 		if ($path === null) {
 			throw new RuntimeException("Unable to compile the resource pack");
 		}

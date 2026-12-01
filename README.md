@@ -17,13 +17,13 @@ The [build workflow](.github/workflows/build.yml) identifies the exact Axolotl-P
 
 ## Installation
 
-Download the PHAR from [GitHub Releases](https://github.com/NhanAZ-Plugins/CustomJoinSound/releases), place it in the server's `plugins` directory, and restart the server. The plugin creates a resource pack from the files bundled in the PHAR. Players must accept the pack to hear the welcome sound.
+Download the PHAR from [GitHub Releases](https://github.com/NhanAZ-Plugins/CustomJoinSound/releases), place it in the server's `plugins` directory, and restart the server. ResourcePackManager compiles the pack from `resources/CustomJoinSound/` in the PHAR. Players must accept the pack to hear the welcome sound.
 
 ## Configuration and behavior
 
 Set `onlyFirstTime: true` in `plugins/CustomJoinSound/config.yml` to play the sound only for players who have not joined before. The default is `false`, which plays it on every join. The resource pack is offered on every login regardless of this setting so it remains available when the sound is played.
 
-The generated `.mcpack` in the plugin data directory is a cache derived from the bundled files. Its filename includes a content hash; it can be recreated if removed while the server is stopped. Existing player data and server resource packs are not modified.
+The generated `.mcpack` in the plugin data directory is a cache derived from the bundled files. Its filename includes a content hash, so updated assets get a new path. ResourcePackManager compiles the pack, and Axolotl-MP offers it to each player without adding it to the global pack stack. The cache can be recreated if removed while the server is stopped.
 
 ## Build and development
 

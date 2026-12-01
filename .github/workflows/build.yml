@@ -72,7 +72,7 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s  %s\n' "$PHAR_SHA256" "$PHAR_PATH" | sha256sum --check --status
-          php -r '$p=new Phar(getenv("PHAR_PATH")); foreach(["LICENSE", "META-INF/virions/ResourcePackManager/LICENSE", "resources/CustomJoinSound Pack/manifest.json", "resources/CustomJoinSound Pack/pack_icon.png", "resources/CustomJoinSound Pack/sounds/sound_definitions.json", "resources/CustomJoinSound Pack/sounds/CustomJoinSound.ogg"] as $f){if(!$p->offsetExists($f)){throw new RuntimeException("Missing PHAR file: ".$f);}} $found=false; foreach(new RecursiveIteratorIterator($p) as $f){if(str_contains($f->getPathname(),"/_DevTools/ResourcePackManager_") && str_ends_with($f->getPathname(),"/ResourcePackManager.php")){$found=true;}} if(!$found){throw new RuntimeException("ResourcePackManager source is missing");}'
+          php -r '$p=new Phar(getenv("PHAR_PATH")); foreach(["LICENSE", "META-INF/virions/ResourcePackManager/LICENSE", "resources/CustomJoinSound/manifest.json", "resources/CustomJoinSound/pack_icon.png", "resources/CustomJoinSound/sounds/sound_definitions.json", "resources/CustomJoinSound/sounds/CustomJoinSound.ogg"] as $f){if(!$p->offsetExists($f)){throw new RuntimeException("Missing PHAR file: ".$f);}} $found=false; foreach(new RecursiveIteratorIterator($p) as $f){if(str_contains($f->getPathname(),"/_DevTools/ResourcePackManager_") && str_ends_with($f->getPathname(),"/ResourcePackManager.php")){$found=true;}} if(!$found){throw new RuntimeException("ResourcePackManager source is missing");}'
           cp "$BUILD_METADATA" build/build-metadata.json
 
       - name: Upload verified CustomJoinSound PHAR
