@@ -52,7 +52,7 @@ jobs:
 
       - name: Analyze both API sources and build with DevTools
         id: build
-        uses: AxolotlBucketLabs/DevTools@ced366aefd00f3023100319bb69bc1d650a91ccc # v4.1.3
+        uses: AxolotlBucketLabs/DevTools@b5331500e965ece802a81a066045340b625ac41b # v4.2.0
         with:
           project: .
           virions: virions
